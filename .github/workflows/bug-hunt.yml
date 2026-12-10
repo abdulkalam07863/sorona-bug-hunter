@@ -1,51 +1,26 @@
 # .github/workflows/bug-hunt.yml
 name: bug-hunt-lowfp
-
 on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   hunt:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Check files
-        run: |
-          set -x
-          pwd
-          ls -la
-          ls -la .github/workflows/
-          test -f hunt_deep_lowfp.py
-          head -20 hunt_deep_lowfp.py
-
-      - name: Run hunter
-        run: |
-          set -x
-          python3 -m py_compile hunt_deep_lowfp.py
-          python3 hunt_deep_lowfp.py sorona.xyz --i-have-authorization --max-hosts 5
-
+      - run: python3 -m py_compile hunt_deep_lowfp.py
+      - run: python3 hunt_deep_lowfp.py sorona.xyz --i-have-authorization --max-hosts 20
       - name: Show report
         if: always()
-        run: |
-          ls -laR
-          cat bounty_deep/report.md || true
-
-      - name: Upload report
-        if: always()
+        run: cat bounty_deep/report.md || true
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bounty-report
